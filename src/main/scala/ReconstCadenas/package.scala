@@ -21,9 +21,23 @@ package object ReconstCadenas {
   }
 
   def reconstruirCadenaTurboMejorada(n: Int, o: Oraculo): Seq[Char] = {
-    // n es potencia de 2
-    // Usa el filtro para ir mas rapido
-    ???
+    def filtrar(Sc: Seq[Seq[Char]], k: Int):Seq[Seq[Char]] = {
+      for {
+        a <- Sc
+        b <- Sc
+        s= a ++ b
+        if (0 to s.length - k).map(i => s.drop(i).take(k)).forall(Sc.contains(_))
+      } yield s
+    }
+    def recursion(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
+      if (k==n) sc.head
+      else{
+        val candidatas= filtrar(sc,k)
+        val confirmadas=candidatas.filter(o)
+        recursion(k*2,confirmadas)
+      } 
+    }
+    recursion(1,alfabeto.filter(c => o(Seq(c))).map(x => Seq(x)))
   }
 
   def reconstruirCadenaTurboAcelerada(n: Int, o: Oraculo): Seq[Char] = {

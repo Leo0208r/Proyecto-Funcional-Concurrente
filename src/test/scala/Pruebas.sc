@@ -1,6 +1,5 @@
 import Oraculo._
 import ReconstCadenas._
-
 import scala.util.Random
 
 val random = new Random()
@@ -275,6 +274,3 @@ pruebasTurboAcelerada(ss1_16)
 pruebasTurboAcelerada(ss2_1024)
 pruebasTurboAcelerada(ss2_2048)
 pruebasTurboAcelerada(ss2_4096)
-
-
-
