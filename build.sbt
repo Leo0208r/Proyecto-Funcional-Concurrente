@@ -4,5 +4,6 @@ ThisBuild / scalaVersion := "3.9.0"
 
 lazy val root = (project in file("."))
   .settings(
-    name := "ProyectoFinalPFC"
+    name := "ProyectoFinalPFC",
+    libraryDependencies += "org.scala-lang.modules" %% "scala-parallel-collections" % "1.2.0"
   )
