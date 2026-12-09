@@ -20,18 +20,61 @@ package object ArbolSufijos {
     }
   }
 
-  def pertenece(s: Seq[Char], t: Trie): Boolean = {
-    // Devuelve true si la secuencia s es reconocida por el trie t, y false si no.
-    ???
+def pertenece(s: Seq[Char], t: Trie): Boolean = {
+  (s, t) match {
+    case (Seq(), Nodo(_, marcada, _)) => marcada
+    case (Seq(), Hoja(_, marcada))    => marcada
+    case (_ +: _, Hoja(_, _))          => false
+    case (c +: resto, Nodo(_, _, hijos)) =>
+      hijos.find(hijo => raiz(hijo) == c) match {
+        case None       => false
+        case Some(hijo) => pertenece(resto, hijo)
+      }
   }
+}
 
-  def adicionar(s: Seq[Char], t: Trie): Trie = {
-    // Adiciona una secuencia de uno o mas caracteres a un trie
-    ???
+def crearRama(seq: Seq[Char]): Trie = {
+  seq match {
+    case Seq(c)     => Hoja(c, true)
+    case c +: resto => Nodo(c, false, List(crearRama(resto)))
   }
+}
+
+def adicionar(s: Seq[Char], t: Trie): Trie = {
+  t match {
+    case Hoja(car, marcada) =>
+      adicionar(s, Nodo(car, marcada, Nil))
+
+    case Nodo(car, marcada, hijos) =>
+      s match {
+        case Seq() =>
+          Nodo(car, true, hijos)
+
+        case Seq(c) =>
+          if (hijos.exists(h => raiz(h) == c)) {
+            Nodo(car, marcada, hijos.map {
+              case Nodo(ch, _, nietos) if ch == c => Nodo(ch, true, nietos)
+              case Hoja(ch, _)         if ch == c => Hoja(ch, true)
+              case otro                           => otro
+            })
+          } else {
+            Nodo(car, marcada, Hoja(c, true) :: hijos)
+          }
+
+        case c +: resto =>
+          if (hijos.exists(h => raiz(h) == c)) {
+            Nodo(car, marcada, hijos.map(h => if (raiz(h) == c) adicionar(resto, h) else h))
+          } else {
+            Nodo(car, marcada, crearRama(s) :: hijos)
+          }
+      }
+  }
+}
+
 
   def arbolDeSufijos(ss: Seq[Seq[Char]]): Trie = {
-    // Dada una secuencia no vacia de secuencias devuelve el arbol de sufijos asociado
-    ???
-  }
+      val sufijos = ss.flatMap(g => g.tails).filter(_.nonEmpty)
+   sufijos.foldLeft(Nodo(' ',false, Nil))((acc,n)=> adicionar(n, acc))
+}
+
 }

@@ -41,8 +41,22 @@ package object ReconstCadenas {
   }
 
   def reconstruirCadenaTurboAcelerada(n: Int, o: Oraculo): Seq[Char] = {
-    // n es potencia de 2
-    // Usa el filtro y arboles de sufijos para guardar Seq[Seq[Char]]
-    ???
+  def bucle(sc: Seq[Seq[Char]], k: Int): Seq[Char] = {
+    if (k == n) sc.head
+    else {
+      val trie = arbolDeSufijos(sc)
+      val candidatas = for {
+        s1 <- sc
+        s2 <- sc
+        s = s1 ++ s2
+        if s.sliding(k).forall(sub => pertenece(sub, trie))
+      } yield s
+      val siguienteSc = candidatas.filter(o)
+      bucle(siguienteSc, 2 * k)
+    }
   }
+
+  val sc1 = alfabeto.map(c => Seq(c)).filter(o)
+  bucle(sc1, 1)
+}
 }
