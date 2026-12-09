@@ -58,9 +58,33 @@ package object ReconstCadenasPar {
   }
 
   def reconstruirCadenaTurboAceleradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
-    // n es potencia de 2
-    // Usa arboles de sufijos para guardar Seq[Seq[Char]]
-    // Usa paralelismo de tareas y/o datos
-    ???
+  def bucle(sc: Seq[Seq[Char]], k: Int): Seq[Char] = {
+    if (k == n) sc.head
+    else {
+      val trie = arbolDeSufijos(sc)
+      val siguienteSc =
+        if (sc.length >= umbral) {
+          val candidatas = for {
+            s1 <- sc.par
+            s2 <- sc
+            s = s1 ++ s2
+            if s.sliding(k).forall(sub => pertenece(sub, trie))
+          } yield s
+          candidatas.filter(o).seq
+        } else {
+          val candidatas = for {
+            s1 <- sc
+            s2 <- sc
+            s = s1 ++ s2
+            if s.sliding(k).forall(sub => pertenece(sub, trie))
+          } yield s
+          candidatas.filter(o)
+        }
+      bucle(siguienteSc, 2 * k)
+    }
   }
+
+  val sc1 = alfabeto.map(c => Seq(c)).filter(o)
+  bucle(sc1, 1)
+}
 }
