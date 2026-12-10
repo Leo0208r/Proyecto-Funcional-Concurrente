@@ -6,19 +6,110 @@ import ArbolSufijos._
 package object ReconstCadenasPar {
 
   def reconstruirCadenaIngenuoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
-    // Usa paralelismo de tareas
-    ???
+    def generarCadenas(i: Int, sc: Seq[Char]): Seq[Seq[Char]] = {
+      if (i == n) Seq(sc)
+      else for {
+        a <- alfabeto
+        s <- generarCadenas(i + 1, sc :+ a)
+      } yield s
+    }
+
+    def buscarConOraculo(cands: Seq[Seq[Char]]): Option[Seq[Char]] = {
+      if (cands.size <= umbral) cands.find(o)
+      else {
+        val mid = cands.size / 2
+        val (izq, der) = cands.splitAt(mid)
+        val (resIzq, resDer) = parallel(buscarConOraculo(izq), buscarConOraculo(der))
+        resIzq.orElse(resDer)
+      }
+    }
+
+    if (n <= 0) Seq()
+    else {
+      val candidatas = generarCadenas(0, Seq())
+      buscarConOraculo(candidatas).getOrElse(Seq())
+    }
   }
 
   def reconstruirCadenaMejoradoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
-    // Usa paralelismo de tareas y/o datos
-    ???
+    def generarCandidatas(subSc: Seq[Seq[Char]]): Seq[Seq[Char]] = {
+      if (subSc.size <= umbral) {
+        for {
+          prev <- subSc
+          a <- alfabeto
+        } yield prev :+ a
+      } else {
+        val mid = subSc.size / 2
+        val (izq, der) = subSc.splitAt(mid)
+        val (cIzq, cDer) = parallel(generarCandidatas(izq), generarCandidatas(der))
+        cIzq ++ cDer
+      }
+    }
+
+    def filtrarConOraculo(cands: Seq[Seq[Char]]): Seq[Seq[Char]] = {
+      if (cands.size <= umbral) cands.filter(o)
+      else {
+        val mid = cands.size / 2
+        val (izq, der) = cands.splitAt(mid)
+        val (fIzq, fDer) = parallel(filtrarConOraculo(izq), filtrarConOraculo(der))
+        fIzq ++ fDer
+      }
+    }
+
+    def bucle(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
+      if (k == n) sc.headOption.getOrElse(Seq())
+      else {
+        val candidatas = generarCandidatas(sc)
+        val confirmadas = filtrarConOraculo(candidatas)
+        bucle(k + 1, confirmadas)
+      }
+    }
+
+    if (n <= 0) Seq()
+    else bucle(0, Seq(Seq()))
   }
 
   def reconstruirCadenaTurboPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
     // n es potencia de 2
-    // Usa paralelismo de tareas y/o datos
-    ???
+    // Usa la propiedad de que si s = s1 ++ s2 entonces s1 y s2 también son subsecuencias de s
+    def combinarPares(izqSc: Seq[Seq[Char]], totalSc: Seq[Seq[Char]]): Seq[Seq[Char]] = {
+      if (izqSc.size <= umbral) {
+        for {
+          s1 <- izqSc
+          s2 <- totalSc
+        } yield s1 ++ s2
+      } else {
+        val mid = izqSc.size / 2
+        val (p1, p2) = izqSc.splitAt(mid)
+        val (r1, r2) = parallel(combinarPares(p1, totalSc), combinarPares(p2, totalSc))
+        r1 ++ r2
+      }
+    }
+
+    def filtrarConOraculo(cands: Seq[Seq[Char]]): Seq[Seq[Char]] = {
+      if (cands.size <= umbral) cands.filter(o)
+      else {
+        val mid = cands.size / 2
+        val (izq, der) = cands.splitAt(mid)
+        val (fIzq, fDer) = parallel(filtrarConOraculo(izq), filtrarConOraculo(der))
+        fIzq ++ fDer
+      }
+    }
+
+    def bucle(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
+      if (k > n) sc.headOption.getOrElse(Seq())
+      else {
+        val candidatas = combinarPares(sc, sc)
+        val confirmadas = filtrarConOraculo(candidatas)
+        bucle(k * 2, confirmadas)
+      }
+    }
+
+    if (n <= 0) Seq()
+    else {
+      val sc1 = alfabeto.map(c => Seq(c)).filter(o)
+      bucle(2, sc1)
+    }
   }
 
   def reconstruirCadenaTurboMejoradaPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
