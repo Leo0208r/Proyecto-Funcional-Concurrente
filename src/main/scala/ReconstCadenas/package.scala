@@ -4,20 +4,57 @@ import Oraculo._
 package object ReconstCadenas {
 
   def reconstruirCadenaIngenuo(n: Int, o: Oraculo): Seq[Char] = {
-    // recibe la longitud de la secuencia que hay que reconstruir (n), y un oraculo para esa secuencia
-    // y devuelve la secuencia reconstruida
-    ???
+    def generarCadenas(i: Int, sc: Seq[Char]): Seq[Seq[Char]] = {
+      if (i == n) Seq(sc)
+      else for {
+        a <- alfabeto
+        s <- generarCadenas(i+1, sc:+a)
+      } yield s
+    }
+
+    generarCadenas(0, Seq()).find(o) match {
+      case Some(cadena) => cadena
+      case None         => Seq()
+    }
   }
 
   def reconstruirCadenaMejorado(n: Int, o: Oraculo): Seq[Char] = {
-    // Usa la propiedad de que si s=s1++s2 entonces s1 y s2 tambien son subsecuencias de s
-    ???
+
+    def bucle(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
+      if (k == n) sc.headOption.getOrElse(Seq())
+      else {
+        val candidatas = for {
+          prev <- sc
+          a <- alfabeto
+        } yield prev :+ a
+        val confirmadas = candidatas.filter(o)
+        bucle(k+1, confirmadas)
+      }
+    }
+
+    bucle(0, Seq(Seq()))
   }
 
   def reconstruirCadenaTurbo(n: Int, o: Oraculo): Seq[Char] = {
     // n es potencia de 2
-    // Usa la propiedad de que si s=s1++s2 entonces s1 y s2 tambien son subsecuencias de s
-    ???
+    // Usa la propiedad de que si s = s1 ++ s2 entonces s1 y s2 también son subsecuencias de s
+    def bucle(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
+      if (k > n) sc.headOption.getOrElse(Seq())
+      else {
+        val candidatas = for {
+          s1 <- sc
+          s2 <- sc
+        } yield s1 ++ s2
+        val confirmadas = candidatas.filter(o)
+        bucle(k * 2, confirmadas)
+      }
+    }
+
+    if (n <= 0) Seq()
+    else {
+      val sc1 = alfabeto.map(c => Seq(c)).filter(o)
+      bucle(2, sc1)
+    }
   }
 
   def reconstruirCadenaTurboMejorada(n: Int, o: Oraculo): Seq[Char] = {

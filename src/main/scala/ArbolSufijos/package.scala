@@ -74,7 +74,7 @@ def adicionar(s: Seq[Char], t: Trie): Trie = {
 
   def arbolDeSufijos(ss: Seq[Seq[Char]]): Trie = {
       val sufijos = ss.flatMap(g => g.tails).filter(_.nonEmpty)
-   sufijos.foldLeft(Nodo(' ',false, Nil))((acc,n)=> adicionar(n, acc))
+   sufijos.foldLeft[Trie](Nodo(' ',false, Nil))((acc,n)=> adicionar(n, acc))
 }
 
 }
