@@ -36,9 +36,7 @@ package object ReconstCadenas {
   }
 
   def reconstruirCadenaTurbo(n: Int, o: Oraculo): Seq[Char] = {
-    // n es potencia de 2
-    // Usa la propiedad de que si s = s1 ++ s2 entonces s1 y s2 también son subsecuencias de s
-    def bucle(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
+  def bucle(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
       if (k > n) sc.headOption.getOrElse(Seq())
       else {
         val candidatas = for {

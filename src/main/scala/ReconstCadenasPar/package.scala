@@ -70,9 +70,7 @@ package object ReconstCadenasPar {
   }
 
   def reconstruirCadenaTurboPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
-    // n es potencia de 2
-    // Usa la propiedad de que si s = s1 ++ s2 entonces s1 y s2 también son subsecuencias de s
-    def combinarPares(izqSc: Seq[Seq[Char]], totalSc: Seq[Seq[Char]]): Seq[Seq[Char]] = {
+  def combinarPares(izqSc: Seq[Seq[Char]], totalSc: Seq[Seq[Char]]): Seq[Seq[Char]] = {
       if (izqSc.size <= umbral) {
         for {
           s1 <- izqSc
